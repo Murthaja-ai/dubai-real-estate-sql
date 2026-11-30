@@ -1,0 +1,22 @@
+
+# Original datasets - keep locally
+data/raw/
+*.csv
+
+# Python temporary files
+__pycache__/
+*.py[cod]
+
+# Python virtual environment
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
