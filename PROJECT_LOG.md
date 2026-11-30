@@ -156,3 +156,28 @@ Pending:
 - SQL scripts and project documentation will be maintained separately.
 
 **Current status:** Initial environment and database setup completed. Ready to proceed with dataset acquisition and inspection.
+
+
+## Git and GitHub Setup
+
+**Git version:** 2.53.0.windows.1
+
+**GitHub repository:** https://github.com/Murthaja-ai/dubai-real-estate-sql
+
+**Default branch:** `main`
+
+**Git configuration:**
+- Username: Murthaja Afham
+- Email: murthajaafham@gmail.com
+
+**Completed activities:**
+- Initialized local Git repository.
+- Created `.gitignore` to exclude raw datasets and CSV files.
+- Created initial commit: `011d092` (`Initial project setup`).
+- Created GitHub remote repository.
+- Connected local repository to GitHub using HTTPS.
+- Successfully pushed the `main` branch.
+- Verified that `.gitignore` and `PROJECT_LOG.md` are visible on GitHub.
+- Confirmed that raw datasets are excluded from the remote repository.
+
+**Status:** Git and GitHub setup completed successfully.
