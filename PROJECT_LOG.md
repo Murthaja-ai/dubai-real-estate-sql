@@ -1,252 +1,355 @@
-# Dubai Real Estate Data Analysis – Project Log
+# Dubai Real Estate Data Analysis
 
-## 1. Project Setup
+## 1. Project Overview
 
-**Project name:** Dubai Real Estate Data Analysis
-
+**Project:** Dubai Real Estate Data Analysis
 **Database:** PostgreSQL
+**Database Management Tool:** DBeaver Community Edition
+**Programming Language:** Python 3.13.2
+**Operating System:** Windows
+**Repository:** `Murthaja-ai/dubai-real-estate-sql`
 
-**Database management tool:** DBeaver Community Edition
+### Objective
 
-**Operating system:** Windows
+The objective of this project is to analyse Dubai's real estate market using SQL and Python.
 
-## 2. Software Installed
+The project uses property transaction records, rental records, and project development data to explore market trends, property prices, rental activity, and real estate development patterns.
 
-### PostgreSQL
-- Installed PostgreSQL locally.
-- PostgreSQL acts as the database server.
-- Default port: 5432.
-- Default administrative username: postgres.
-- PostgreSQL password was configured during installation.
+The project follows a structured data workflow:
 
-### DBeaver Community Edition
-- Installed DBeaver Community Edition.
-- Used DBeaver to connect to PostgreSQL.
-- Downloaded the PostgreSQL standard JDBC driver through DBeaver.
+1. Data acquisition
+2. Raw data storage
+3. Data verification
+4. Data cleaning and transformation
+5. Exploratory data analysis
+6. Business analysis using SQL
+7. Insights and documentation
 
-### Installation notes
-- Kept the optional DBeaver features enabled.
-- Created the sample SQLite database.
-- Did not enable anonymous usage statistics.
+---
 
-## 3. Database Connection
+## 2. Technology Stack
 
-Created a PostgreSQL connection in DBeaver.
-
-| Setting | Value |
+| Technology | Purpose |
 |---|---|
-| Connection type | PostgreSQL |
-| Host | localhost |
-| Port | 5432 |
-| Database | postgres |
-| Username | postgres |
+| PostgreSQL | Database management and SQL analysis |
+| DBeaver Community Edition | Database interface |
+| Python | Data loading and verification |
+| psycopg | Python–PostgreSQL connection |
+| VS Code | Code editing and project development |
+| Git | Version control |
+| GitHub | Project repository |
 
-**Connection status:** Successfully connected.
+---
 
-## 4. Project Database
-
-Created a separate database:
-
-`dubai_re`
-
-The database was created through DBeaver's database creation interface.
-
-## 5. Database Schemas
-
-Created two schemas inside `dubai_re`.
-
-| Schema | Purpose |
-|---|---|
-| raw | Store original imported datasets |
-| clean | Store cleaned and transformed data |
-
-### SQL commands executed
-
-```sql
-CREATE SCHEMA raw;
-
-SELECT schema_name
-FROM information_schema.schemata
-WHERE schema_name = 'raw';
-
-CREATE SCHEMA clean;
-```
-
-### Verification
-
-Executed the following query:
-
-```sql
-SELECT schema_name
-FROM information_schema.schemata
-WHERE schema_name IN ('raw', 'clean')
-ORDER BY schema_name;
-```
-
-**Output:**
-
-- clean
-- raw
-
-Both schemas were successfully created.
-
-## 6. SQL Connection Test
-
-Executed:
-
-```sql
-SELECT 'Hello, SQL!' AS message;
-```
-
-**Output:** Hello, SQL!
-
-This confirmed that SQL queries could be executed successfully through DBeaver.
-
-## 7. Local Project Folder Structure
-
-Created the following folders on the computer:
+## 3. Project Structure
 
 ```text
 dubai-real-estate-sql/
 │
 ├── data/
 │   └── raw/
-│
-├── sql/
-│
-├── scripts/
+│       ├── transactions-2026-11-29.csv
+│       ├── rents-2026-11-29.csv
+│       ├── projects_2026-11-01_18-17-23_0001.csv
+│       └── projects-2026-11-29.csv
 │
 ├── docs/
+│   ├── data_sources.md
+│   └── verification_log.md
 │
-└── PROJECT_LOG.md
+├── scripts/
+│   └── 00_load_raw.py
+│
+├── sql/
+│   └── 00_setup.sql
+│
+├── DECISIONS.md
+├── PROJECT_LOG.md
+├── requirements.txt
+└── .gitignore
 ```
 
-## 8. Current Project Progress
+The virtual environment `.venv` is used locally and is not intended to be committed to Git.
 
-Completed:
-- [x] Installed PostgreSQL.
-- [x] Installed DBeaver Community Edition.
-- [x] Downloaded PostgreSQL JDBC driver.
-- [x] Established PostgreSQL connection.
-- [x] Created database dubai_re.
-- [x] Created raw schema.
-- [x] Created clean schema.
-- [x] Verified schema creation.
-- [x] Executed a test SQL query.
-- [x] Created local project folders.
-
-Pending:
-- [ ] Identify and download the real estate dataset.
-- [ ] Inspect the original CSV files.
-- [ ] Import datasets into PostgreSQL raw schema.
-- [ ] Perform data quality checks.
-- [ ] Clean and transform the data.
-- [ ] Store cleaned data in clean schema.
-- [ ] Perform SQL analysis.
-- [ ] Develop project insights and visualizations.
-- [ ] Prepare final project documentation.
-
-## 9. Important Notes
-
-- PostgreSQL is the database system we selected for this project.
-- DBeaver is the graphical interface used to interact with PostgreSQL.
-- MySQL is a separate database system and is not required for this project.
-- The PostgreSQL database and the Windows project folders are separate.
-- Original datasets will be preserved in data/raw.
-- SQL scripts and project documentation will be maintained separately.
-
-**Current status:** Initial environment and database setup completed. Ready to proceed with dataset acquisition and inspection.
-
-
-## Git and GitHub Setup
-
-**Git version:** 2.53.0.windows.1
-
-**GitHub repository:** https://github.com/Murthaja-ai/dubai-real-estate-sql
-
-**Default branch:** `main`
-
-**Git configuration:**
-- Username: Murthaja Afham
-- Email: murthajaafham@gmail.com
-
-**Completed activities:**
-- Initialized local Git repository.
-- Created `.gitignore` to exclude raw datasets and CSV files.
-- Created initial commit: `011d092` (`Initial project setup`).
-- Created GitHub remote repository.
-- Connected local repository to GitHub using HTTPS.
-- Successfully pushed the `main` branch.
-- Verified that `.gitignore` and `PROJECT_LOG.md` are visible on GitHub.
-- Confirmed that raw datasets are excluded from the remote repository.
-
-**Status:** Git and GitHub setup completed successfully.
-
+Raw CSV files are also excluded from version control.
 
 ---
 
-## Phase 0: Environment Setup and Raw Data Loading
+## 4. Data Sources and Raw Datasets
 
-### Python Environment
-- Python version: 3.13.2
-- Virtual environment: `.venv`
-- Pip version: 26.3
-- PostgreSQL connector: psycopg 3.3.9
-- Python syntax check: Passed
+Four CSV datasets have been acquired and loaded into PostgreSQL.
 
-### Database Connection
-- Database: dubai_re
-- DBMS: PostgreSQL 17.12
-- Host: localhost
-- Port: 5432
-- User: postgres
-- Python-to-PostgreSQL connection: Successful
-- DBeaver connection test: Successful
+| Dataset | Source file | Database table | Columns | Rows |
+|---|---|---|---:|---:|
+| Transactions | `transactions-2026-11-29.csv` | `raw.sales_raw` | 22 | 145,209 |
+| Rents | `rents-2026-11-29.csv` | `raw.rents_raw` | 20 | 207,339 |
+| Projects snapshot | `projects_2026-11-01_18-17-23_0001.csv` | `raw.projects_snapshot_raw` | 38 | 3,474 |
+| Projects portal | `projects-2026-11-29.csv` | `raw.projects_portal_raw` | 22 | 363 |
 
-### Raw Datasets Loaded
+**Total records loaded: 356,385**
 
-| Dataset | PostgreSQL table | Columns | Rows loaded |
-|---|---|---:|---:|
-| Transactions | raw.sales_raw | 22 | 145,209 |
-| Rents | raw.rents_raw | 20 | 207,339 |
-| Projects snapshot | raw.projects_snapshot_raw | 38 | 3,474 |
-| Projects portal | raw.projects_portal_raw | 22 | 363 |
-| **Total** | **4 tables** | | **356,385** |
+The two project datasets are stored separately because they represent different source files and reporting dates. They will not be combined without first examining their structure and meaning.
 
-### Loading Script
-- Script: `scripts/00_load_raw.py`
-- CSV headers detected automatically.
-- All raw columns stored as TEXT.
-- PostgreSQL COPY used for loading.
-- Duplicate loading prevented when a target table already exists.
-- Database transaction used for loading.
+Further source information is documented in:
 
-### Verification
-- Python loader completed successfully.
-- SQL row-count verification completed in DBeaver.
-- All four actual row counts matched expected counts.
-- Total verified records: 356,385.
-- Original CSV files remain unchanged in `data/raw/`.
+`docs/data_sources.md`
 
-### Phase 0 Status
-COMPLETED
+---
 
-### Next Phase
-Phase 1: Raw Data Profiling and Data Quality Assessment.
+## 5. Database Structure
 
-## Source CSV Integrity Checks
+The PostgreSQL database is named:
 
-Independent CSV row counts were verified against PostgreSQL raw table counts. All four datasets matched.
+`dubai_re`
 
-Total source records: 356,385
+Three schemas have been created:
 
-SHA256 fingerprints calculated using Python hashlib:
+| Schema | Purpose |
+|---|---|
+| `raw` | Stores the original source datasets |
+| `clean` | Will contain cleaned and transformed datasets |
+| `analysis` | Will contain analytical tables and views |
+
+### Current raw tables
+
+```text
+raw.sales_raw
+raw.rents_raw
+raw.projects_snapshot_raw
+raw.projects_portal_raw
+raw.load_log
+```
+
+The four raw dataset tables contain:
+
+- A generated `row_id` primary key.
+- Original source columns converted to lowercase snake_case.
+- Source data stored as TEXT to preserve the original values before cleaning.
+
+The `raw.load_log` table records information about data loading, including source filename, row counts, SHA256 fingerprint, and load timestamp.
+
+---
+
+## 6. Raw Data Loading Process
+
+The Python script responsible for loading the CSV files is:
+
+`scripts/00_load_raw.py`
+
+The script uses Python and psycopg to connect to PostgreSQL and load the source files.
+
+### Main features
+
+1. Connects to PostgreSQL using environment configuration and a password prompt.
+2. Reads the four CSV datasets.
+3. Normalizes column names to lowercase snake_case.
+4. Checks for duplicate column names after normalization.
+5. Creates raw tables with a generated `row_id`.
+6. Stores source columns as TEXT.
+7. Uses PostgreSQL COPY through psycopg for data loading.
+8. Counts source CSV records independently.
+9. Compares CSV row counts with database row counts.
+10. Generates SHA256 fingerprints for source files.
+11. Records loading information in `raw.load_log`.
+12. Prevents accidental duplicate loading when target tables already exist.
+
+### Loading command
+
+Run from the project root with the virtual environment activated:
+
+```powershell
+python scripts/00_load_raw.py
+```
+
+The loader intentionally prevents loading into existing target tables. Existing tables must be handled deliberately before a new load.
+
+---
+
+## 7. Data Verification
+
+The four datasets were successfully loaded and verified on **30 November 2026**.
+
+| Dataset | CSV rows | Database rows | Result |
+|---|---:|---:|---|
+| Transactions | 145,209 | 145,209 | Passed |
+| Rents | 207,339 | 207,339 | Passed |
+| Projects snapshot | 3,474 | 3,474 | Passed |
+| Projects portal | 363 | 363 | Passed |
+
+All four CSV row counts match their corresponding PostgreSQL table counts.
+
+### SHA256 fingerprints
 
 | Dataset | SHA256 |
 |---|---|
-| projects-2026-11-29.csv | 376add6e6fbbe61a8118b5c06393cee4ad8a5063dfd0b0fab3d8aac7e783bc82 |
-| projects_2026-11-01_18-17-23_0001.csv | 0dd88b35471a67a9bf61107fd50bc5c70dfc4398689fffaf50c7fc2a7d6a9be7 |
-| rents-2026-11-29.csv | f471d7206c224d621d3cc73d199846108e23c5e594329be98075351005ff3d26 |
-| transactions-2026-11-29.csv | 3b750890e3537f6de82d071c055a23ef18137f7644e163e05bd745844d16df0c |
+| Transactions | `3b750890e3537f6de82d071c055a23ef18137f7644e163e05bd745844d16df0c` |
+| Rents | `f471d7206c224d621d3cc73d199846108e23c5e594329be98075351005ff3d26` |
+| Projects snapshot | `0dd88b35471a67a9bf61107fd50bc5c70dfc4398689fffaf50c7fc2a7d6a9be7` |
+| Projects portal | `376add6e6fbbe61a8118b5c06393cee4ad8a5063dfd0b0fab3d8aac7e783bc82` |
 
-These fingerprints represent the original CSV files at the time of verification.
+Detailed verification information is available in:
+
+`docs/verification_log.md`
+
+---
+
+## 8. Database Setup
+
+The initial schema setup script is:
+
+`sql/00_setup.sql`
+
+It creates the three schemas if they do not already exist:
+
+```sql
+CREATE SCHEMA IF NOT EXISTS raw;
+CREATE SCHEMA IF NOT EXISTS clean;
+CREATE SCHEMA IF NOT EXISTS analysis;
+```
+
+The script also contains verification queries for checking the schemas and raw database tables.
+
+The setup script has been executed successfully in the `dubai_re` database.
+
+---
+
+## 9. Project Design Decisions
+
+Important technical decisions are documented in:
+
+`DECISIONS.md`
+
+Current decisions include:
+
+- PostgreSQL is used as the primary database.
+- Raw, clean, and analysis schemas are maintained separately.
+- Original source datasets are preserved in the raw layer.
+- Source columns are initially stored as TEXT.
+- Column names are normalized to lowercase snake_case.
+- A generated row identifier is added to raw tables.
+- CSV loading uses PostgreSQL COPY.
+- Row counts and file fingerprints are recorded for verification.
+- Different project datasets remain separate until their structures are evaluated.
+
+---
+
+## 10. Initial Data Quality Observations
+
+Some initial observations have been identified during raw data inspection.
+
+### Transactions
+
+- The transaction dataset contains 145,209 records.
+- A transaction number check identified 145,183 unique transaction numbers.
+- This requires further investigation before deciding how duplicate records should be handled.
+- The `usage_en` column contains empty strings in the inspected records.
+
+### Rental data
+
+- The rental dataset contains 207,339 records.
+- Registration dates range from 1 October 2026 to 28 November 2026.
+
+### Project snapshot
+
+The project status distribution includes:
+
+| Status | Records |
+|---|---:|
+| FINISHED | 1,684 |
+| ACTIVE | 1,237 |
+| NOT_STARTED | 314 |
+| PENDING | 227 |
+| CONDITIONAL_ACTIVATING | 11 |
+| FRIEZED | 1 |
+
+These are initial observations, not final analytical conclusions.
+
+Further profiling is required before creating the clean datasets.
+
+---
+
+## 11. Git and GitHub
+
+**GitHub repository:**
+
+https://github.com/Murthaja-ai/dubai-real-estate-sql
+
+### Existing commits
+
+| Commit | Description |
+|---|---|
+| `011d092` | Initial project setup |
+| `55dfe9b` | Update project setup documentation |
+| `5ea73ff` | Add raw data loader and document verification |
+| `e2e4c89` | Add project dependencies and data source documentation |
+
+Additional raw loading improvements, SQL setup, verification documentation, and project decision records are prepared for version control.
+
+---
+
+## 12. Current Project Status
+
+### Phase 0 — Project Setup and Raw Data Acquisition
+
+| Task | Status |
+|---|---|
+| Project repository created | Completed |
+| PostgreSQL database configured | Completed |
+| Raw, clean, and analysis schemas created | Completed |
+| Four CSV datasets acquired | Completed |
+| Python database connection configured | Completed |
+| Raw loading script developed | Completed |
+| Four datasets loaded into PostgreSQL | Completed |
+| CSV and database row counts verified | Completed |
+| SHA256 fingerprints generated | Completed |
+| Verification documentation created | Completed |
+| Initial SQL setup script created | Completed |
+| Project decision documentation created | Completed |
+
+### Phase 1 — Data Profiling and Cleaning
+
+**Next phase**
+
+Planned tasks:
+
+1. Inspect the structure and data types of all four raw tables.
+2. Identify missing values, empty strings, and invalid values.
+3. Investigate duplicate transaction numbers.
+4. Examine date, numeric, and categorical columns.
+5. Decide appropriate data types for the clean layer.
+6. Define cleaning and validation rules.
+7. Create cleaned sales, rental, and project datasets.
+8. Record data quality issues and cleaning decisions.
+9. Reconcile cleaned record counts with raw records.
+
+### Phase 2 — SQL Exploratory and Business Analysis
+
+Planned tasks:
+
+- Analyse transaction trends over time.
+- Investigate property prices by location and property type.
+- Compare ready and off-plan transactions.
+- Analyse rental amounts and rental activity.
+- Explore project development status.
+- Use SQL joins, CTEs, aggregations, and window functions.
+- Develop analytical views and answer business questions.
+
+### Phase 3 — Insights and Portfolio Presentation
+
+Planned tasks:
+
+- Identify important market trends.
+- Prepare meaningful visualisations.
+- Create a project summary.
+- Document business insights and limitations.
+- Prepare the repository for portfolio presentation.
+
+---
+
+## 13. Current Development Focus
+
+The immediate focus is to complete the documentation and version-control review for the raw data loading stage.
+
+After that, the next major task is **systematic data profiling and cleaning**, beginning with the sales transaction dataset.
+
+The raw source data will remain unchanged throughout the cleaning process.

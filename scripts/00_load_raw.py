@@ -1,6 +1,8 @@
 
 import csv
 import getpass
+import hashlib
+import re
 from pathlib import Path
 
 import psycopg
@@ -23,11 +25,24 @@ DATASETS = {
 
 
 # --------------------------------------------------
-# 2. READ CSV HEADERS
+# 2. NORMALIZE COLUMN NAMES
 # --------------------------------------------------
 
+def normalize_column_name(header):
+    """Convert headers into lowercase snake_case."""
+
+    name = header.strip().lower()
+    name = re.sub(r"[^a-z0-9]+", "_", name)
+    name = name.strip("_")
+
+    if not name:
+        raise ValueError(f"Invalid column name: {header!r}")
+
+    return name
+
+
 def read_headers(file_path):
-    """Read the column names from a CSV file."""
+    """Read and normalize CSV headers."""
 
     with file_path.open(
         "r",
@@ -38,23 +53,58 @@ def read_headers(file_path):
         headers = next(reader, None)
 
     if not headers:
-        raise ValueError(f"CSV file is empty: {file_path.name}")
+        raise ValueError(f"CSV is empty: {file_path.name}")
 
-    if any(not header.strip() for header in headers):
-        raise ValueError(f"Empty column name found: {file_path.name}")
+    normalized = [normalize_column_name(h) for h in headers]
 
-    if len(set(headers)) != len(headers):
-        raise ValueError(f"Duplicate column names found: {file_path.name}")
+    if len(normalized) != len(set(normalized)):
+        raise ValueError(
+            f"Duplicate column names after normalization: {file_path.name}"
+        )
 
-    return headers
+    return normalized
 
 
 # --------------------------------------------------
-# 3. CREATE RAW TABLE
+# 3. COUNT CSV RECORDS INDEPENDENTLY
+# --------------------------------------------------
+
+def count_csv_rows(file_path):
+    """Count CSV data records, excluding the header."""
+
+    with file_path.open(
+        "r",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+        reader = csv.reader(file)
+        next(reader, None)
+
+        return sum(1 for _ in reader)
+
+
+# --------------------------------------------------
+# 4. CALCULATE SHA256
+# --------------------------------------------------
+
+def calculate_sha256(file_path):
+    """Calculate the SHA256 fingerprint of a file."""
+
+    digest = hashlib.sha256()
+
+    with file_path.open("rb") as file:
+        while chunk := file.read(1024 * 1024):
+            digest.update(chunk)
+
+    return digest.hexdigest()
+
+
+# --------------------------------------------------
+# 5. CREATE RAW TABLE
 # --------------------------------------------------
 
 def create_raw_table(cursor, table_name, headers):
-    """Create a table with all columns stored as TEXT."""
+    """Create TEXT columns and an automatically generated row_id."""
 
     column_definitions = [
         sql.SQL("{} TEXT").format(sql.Identifier(header))
@@ -62,7 +112,8 @@ def create_raw_table(cursor, table_name, headers):
     ]
 
     query = sql.SQL("""
-        CREATE TABLE IF NOT EXISTS {}.{} (
+        CREATE TABLE {}.{} (
+            row_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
             {}
         )
     """).format(
@@ -75,16 +126,20 @@ def create_raw_table(cursor, table_name, headers):
 
 
 # --------------------------------------------------
-# 4. LOAD CSV DATA
+# 6. LOAD CSV INTO POSTGRESQL
 # --------------------------------------------------
 
 def load_csv(cursor, file_path, table_name, headers):
-    """Load CSV rows into PostgreSQL using COPY."""
+    """Load CSV data using PostgreSQL COPY."""
 
     copy_query = sql.SQL("""
         COPY {}.{} ({})
         FROM STDIN
-        WITH (FORMAT CSV, HEADER TRUE, ENCODING 'UTF8')
+        WITH (
+            FORMAT CSV,
+            HEADER TRUE,
+            ENCODING 'UTF8'
+        )
     """).format(
         sql.Identifier("raw"),
         sql.Identifier(table_name),
@@ -100,16 +155,35 @@ def load_csv(cursor, file_path, table_name, headers):
 
 
 # --------------------------------------------------
-# 5. MAIN PROGRAM
+# 7. CREATE LOAD LOG
+# --------------------------------------------------
+
+def create_load_log(cursor):
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS raw.load_log (
+            load_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            table_name TEXT NOT NULL,
+            file_name TEXT NOT NULL,
+            source_rows BIGINT NOT NULL,
+            loaded_rows BIGINT NOT NULL,
+            sha256 TEXT NOT NULL,
+            loaded_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+
+# --------------------------------------------------
+# 8. MAIN PROGRAM
 # --------------------------------------------------
 
 def main():
 
-    print("=" * 60)
-    print("DUBAI REAL ESTATE - RAW DATA LOADER")
-    print("=" * 60)
+    print("=" * 65)
+    print("DUBAI REAL ESTATE - IMPROVED RAW DATA LOADER")
+    print("=" * 65)
 
-    password = getpass.getpass("Enter your PostgreSQL password: ")
+    password = getpass.getpass("Enter PostgreSQL password: ")
 
     connection_config = {
         "host": "localhost",
@@ -124,7 +198,11 @@ def main():
 
         with connection.cursor() as cursor:
 
-            print("\nConnected to PostgreSQL successfully.\n")
+            print("\nConnected to PostgreSQL.\n")
+
+            cursor.execute("CREATE SCHEMA IF NOT EXISTS raw")
+
+            create_load_log(cursor)
 
             for filename, table_name in DATASETS.items():
 
@@ -135,33 +213,37 @@ def main():
                         f"Dataset not found: {file_path}"
                     )
 
-                print("-" * 60)
+                print("-" * 65)
                 print(f"Processing: {filename}")
 
+                # Normalize headers
                 headers = read_headers(file_path)
 
-                print(f"Columns detected: {len(headers)}")
+                # Independent CSV record count
+                source_rows = count_csv_rows(file_path)
 
-                # Prevent accidental duplicate loading.
+                # File fingerprint
+                file_hash = calculate_sha256(file_path)
+
+                # Prevent accidental duplicate loading
                 cursor.execute(
-                    """
-                    SELECT to_regclass(%s)
-                    """,
+                    "SELECT to_regclass(%s)",
                     (f"raw.{table_name}",)
                 )
 
-                table_exists = cursor.fetchone()[0] is not None
-
-                if table_exists:
+                if cursor.fetchone()[0] is not None:
                     raise RuntimeError(
                         f"Table raw.{table_name} already exists. "
-                        "Loading stopped to avoid duplicate records."
+                        "No data was loaded. Resolve this before retrying."
                     )
 
+                # Create table
                 create_raw_table(cursor, table_name, headers)
 
+                # Load data
                 load_csv(cursor, file_path, table_name, headers)
 
+                # Database row count
                 cursor.execute(
                     sql.SQL("SELECT COUNT(*) FROM {}.{}").format(
                         sql.Identifier("raw"),
@@ -169,17 +251,48 @@ def main():
                     )
                 )
 
-                row_count = cursor.fetchone()[0]
+                loaded_rows = cursor.fetchone()[0]
 
-                print(f"Table created: raw.{table_name}")
-                print(f"Rows loaded: {row_count:,}")
+                # Verify source and database counts
+                if source_rows != loaded_rows:
+                    raise RuntimeError(
+                        f"Count mismatch in {table_name}: "
+                        f"CSV={source_rows}, Database={loaded_rows}"
+                    )
 
-        # The transaction commits automatically if everything succeeds.
-        # If an error occurs, PostgreSQL rolls back the changes.
+                # Record successful load
+                cursor.execute(
+                    """
+                    INSERT INTO raw.load_log (
+                        table_name,
+                        file_name,
+                        source_rows,
+                        loaded_rows,
+                        sha256
+                    )
+                    VALUES (%s, %s, %s, %s, %s)
+                    """,
+                    (
+                        table_name,
+                        filename,
+                        source_rows,
+                        loaded_rows,
+                        file_hash
+                    )
+                )
 
-    print("\n" + "=" * 60)
-    print("ALL DATASETS LOADED SUCCESSFULLY")
-    print("=" * 60)
+                print(f"Table: raw.{table_name}")
+                print(f"CSV rows: {source_rows:,}")
+                print(f"Database rows: {loaded_rows:,}")
+                print(f"SHA256: {file_hash}")
+                print("Count verification: PASSED")
+
+        # All changes commit together if successful.
+        # Any error rolls back the entire transaction.
+
+    print("\n" + "=" * 65)
+    print("ALL DATASETS LOADED AND VERIFIED SUCCESSFULLY")
+    print("=" * 65)
 
 
 if __name__ == "__main__":
