@@ -86,7 +86,6 @@ Four CSV datasets have been acquired and loaded into PostgreSQL.
 | Projects snapshot | `projects_2026-11-01_18-17-23_0001.csv` | `raw.projects_snapshot_raw` | 38 | 3,474 |
 | Projects portal | `projects-2026-11-29.csv` | `raw.projects_portal_raw` | 22 | 363 |
 
-**Total records loaded: 356,385**
 
 The two project datasets are stored separately because they represent different source files and reporting dates. They will not be combined without first examining their structure and meaning.
 
@@ -140,7 +139,7 @@ The script uses Python and psycopg to connect to PostgreSQL and load the source 
 
 ### Main features
 
-1. Connects to PostgreSQL using environment configuration and a password prompt.
+1. Connects to PostgreSQL using an interactive password prompt (`getpass`).
 2. Reads the four CSV datasets.
 3. Normalizes column names to lowercase snake_case.
 4. Checks for duplicate column names after normalization.
@@ -233,25 +232,45 @@ Current decisions include:
 
 ---
 
-## 10. Initial Data Quality Observations
-
-Some initial observations have been identified during raw data inspection.
+## 10. Data Quality and Profiling Observations
 
 ### Transactions
 
-- The transaction dataset contains 145,209 records.
-- A transaction number check identified 145,183 unique transaction numbers.
-- This requires further investigation before deciding how duplicate records should be handled.
-- The `usage_en` column contains empty strings in the inspected records.
+The sales dataset contains 145,209 records.
+
+The following sales profiling checks have been completed:
+
+- Confirmed 145,209 records and 145,183 distinct transaction numbers.
+- Identified 26 repeated transaction-number pairs involving 52 records.
+- Confirmed that the repeated records differ in proximity fields (`nearest_metro_en` or `nearest_mall_en`).
+- Completed explicit SQL `NULL`, blank and invalid-value checks for selected fields.
+- Confirmed that `usage_en` is blank in all 145,209 records. The supplied CSV does not contain `usage_ar`.
+- Checked transaction date range and monthly transaction counts.
+- Reconciled monthly transaction counts to 145,209.
+- Checked zero and negative values in the tested numeric fields.
+- Compared `actual_area` and `procedure_area` for flat records.
+- Inspected unusual Dubai Marina and Silicon Oasis transactions.
+- Examined procedure categories, property types and subtypes.
+- Examined the `Delayed Sell` category and compared exploratory median prices for selected ready-flat procedures.
+
+Important findings and limitations are documented in:
+
+- `docs/phase1_sales_profiling.md`
+- `DECISIONS.md`
+- `sql/01_profile_sales.sql`
+
+The raw sales table has not been modified. No final duplicate-removal or outlier-removal rule has been approved.
 
 ### Rental data
 
 - The rental dataset contains 207,339 records.
 - Registration dates range from 1 October 2026 to 28 November 2026.
 
+These are initial observations. Rental profiling and cleaning have not yet been completed.
+
 ### Project snapshot
 
-The project status distribution includes:
+The initial project status distribution includes:
 
 | Status | Records |
 |---|---:|
@@ -264,7 +283,7 @@ The project status distribution includes:
 
 These are initial observations, not final analytical conclusions.
 
-Further profiling is required before creating the clean datasets.
+Further profiling is required before creating the clean project datasets.
 
 ---
 
@@ -283,10 +302,9 @@ https://github.com/Murthaja-ai/dubai-real-estate-sql
 | `5ea73ff` | Add raw data loader and document verification |
 | `e2e4c89` | Add project dependencies and data source documentation |
 | `f68ef82` | Complete raw data verification and project documentation |
+| `66b0592` | Update project progress and verification documentation |
 
-### Version Control Status
-
-The raw data loading improvements, SQL setup script, verification documentation, and project decision records have been committed and pushed to the GitHub repository.
+The commits above represent the previously completed and pushed work. Further Phase 1 documentation changes are pending Git review and commit.
 
 The raw CSV files and local Python virtual environment are excluded from version control through `.gitignore`.
 
@@ -302,7 +320,7 @@ Future project changes will be tracked through Git commits to maintain a clear d
 |---|---|
 | Project repository created | Completed |
 | PostgreSQL database configured | Completed |
-| Raw, clean, and analysis schemas created | Completed |
+| Raw, clean and analysis schemas created | Completed |
 | Four CSV datasets acquired | Completed |
 | Python database connection configured | Completed |
 | Raw loading script developed | Completed |
@@ -323,76 +341,125 @@ Future project changes will be tracked through Git commits to maintain a clear d
 
 **Current status: In Progress**
 
-Initial profiling has started with the sales transaction dataset.
+Sales profiling has been substantially completed.
 
-Work completed so far:
+Work completed:
 
 1. Inspected the sales table structure and columns.
-2. Checked missing and empty values in selected fields.
-3. Investigated duplicate transaction numbers.
-4. Examined date and numeric fields.
-5. Identified unusual transaction values requiring further investigation.
-6. Reviewed transaction procedure categories.
-7. Examined property types and subtypes.
-8. Identified communities with sufficient ready and off-plan flat transaction records for exploratory comparison.
-9. Calculated exploratory median price-per-square-metre comparisons between ready and off-plan flats.
+2. Checked transaction dates and date range.
+3. Profiled transaction procedures and off-plan/ready status.
+4. Completed explicit NULL, blank and invalid-value checks for selected fields.
+5. Checked zero and negative values in the tested numeric fields.
+6. Investigated repeated transaction numbers.
+7. Reconciled monthly transaction counts.
+8. Examined property types and subtypes.
+9. Compared `actual_area` and `procedure_area`.
+10. Inspected unusual transaction values and area differences.
+11. Examined the `Delayed Sell` category.
+12. Compared exploratory median prices per square metre for selected ready-flat procedures.
+13. Documented provisional cleaning decisions and remaining limitations.
+
+Documentation and SQL profiling files:
+
+- `DECISIONS.md`
+- `docs/phase1_sales_profiling.md`
+- `sql/01_profile_sales.sql`
 
 Remaining work:
 
-1. Complete sales data quality checks, including explicit NULL validation.
-2. Investigate the remaining transaction procedure categories and finalize the analytical scope.
-3. Review unusual values and document appropriate treatment.
-4. Decide and document sales cleaning rules.
-5. Create and validate the cleaned sales dataset.
-6. Profile the rental dataset.
-7. Profile both project datasets.
-8. Evaluate relationships and join cardinalities between datasets.
-9. Reconcile cleaned record counts with raw records.
-10. Save important profiling and cleaning SQL queries in the repository.
+1. Finalise sales procedure scope.
+2. Verify area-field definitions if possible.
+3. Decide the duplicate-handling approach.
+4. Define and test outlier flags and sensitivity checks.
+5. Finalise missing-value treatment.
+6. Create and validate the clean sales table.
+7. Profile the rental dataset.
+8. Profile both project datasets.
+9. Evaluate relationships and join cardinalities between datasets.
+10. Reconcile clean record counts with raw records.
 
-### Phase 2 — SQL Exploratory and Business Analysis
+**Phase 1 exit condition:** Cleaning rules must be documented, clean tables must be validated against raw data, and crosswalk and join quality must be recorded before moving to the main business analysis.
 
-**Status: Planned**
-
-Planned tasks:
-
-- Analyse transaction trends over time.
-- Investigate property prices by location and property type.
-- Compare ready and off-plan transactions.
-- Analyse rental amounts and rental activity.
-- Explore project development status.
-- Use SQL joins, CTEs, aggregations, and window functions.
-- Develop analytical views and answer business questions.
-
-### Phase 3 — Insights and Portfolio Presentation
+### Phase 2 — SQL Business Analysis
 
 **Status: Planned**
 
-Planned tasks:
+The project will answer the five main analytical questions:
 
-- Identify important market trends.
-- Prepare meaningful visualisations.
-- Create a project summary.
-- Document business insights and limitations.
-- Prepare the repository for portfolio presentation.
+1. Compare off-plan and ready-property prices per square metre by community and property type.
+2. Analyse monthly sales transaction volume in 2026 by off-plan and ready status.
+3. Estimate gross rental yield for ready flats using rental and sales data, with the limitations of the estimate clearly documented.
+4. Analyse project completion and delivery delays using project status and registered end dates.
+5. Identify communities with high off-plan transaction activity and a high share of overdue active projects.
+
+SQL techniques will include:
+
+- Joins
+- Common Table Expressions (CTEs)
+- Aggregations
+- Window functions
+- Ranking
+- Rolling averages
+- Date calculations
+
+### Phase 3 — Excel Analysis and Dashboard
+
+**Status: Planned**
+
+Planned work:
+
+- Import and transform the validated SQL outputs using Power Query.
+- Create pivot tables and charts.
+- Add slicers for relevant filters.
+- Use Excel functions such as XLOOKUP where appropriate.
+- Build a one-page dashboard.
+- Create a reconciliation sheet to compare Excel results with SQL outputs.
+
+### Phase 4 — Findings and Portfolio Documentation
+
+**Status: Planned**
+
+Planned work:
+
+- Document findings for the five business questions.
+- Explain important trends and limitations.
+- Prepare recommendations based on the analysis.
+- Update the project README.
+- Prepare the GitHub repository for portfolio presentation.
+
+### Phase 5 — AI Text-to-SQL Assistant
+
+**Status: Planned**
+
+Planned work:
+
+- Build a natural-language interface for asking questions about the analytical database.
+- Use a controlled, read-only SQL execution approach.
+- Add SQL validation and safety restrictions.
+- Evaluate the assistant using approximately 40–60 test questions.
+- Compare its generated SQL and answers against verified SQL results.
+- Explore a FastAPI interface and Docker deployment.
 
 ---
 
 ## 13. Current Development Focus
 
-The initial project setup, raw data loading, and database verification activities have been completed.
+The initial project setup, raw data loading and database verification activities have been completed.
 
-The current focus is to continue **Phase 1 — Data Profiling and Cleaning**, beginning with the sales transaction dataset.
+The current focus is **Phase 1 — Data Profiling and Cleaning**.
+
+Sales profiling is substantially completed, but the cleaning decisions and clean table are not yet finalised.
 
 ### Immediate priorities
 
-1. Complete the remaining sales data quality checks.
-2. Finalize the scope of transaction procedures to be included in the ready and off-plan comparison.
-3. Investigate unusual transaction records and document findings.
-4. Define and document the sales cleaning rules.
-5. Save the profiling SQL queries in the repository.
-6. Create and validate the cleaned sales dataset.
+1. Complete the remaining sales cleaning decisions.
+2. Design and create the typed `clean.sales` table.
+3. Preserve the raw sales records and reconcile the clean table to the raw table.
+4. Profile the rental dataset.
+5. Profile both project datasets.
+6. Examine possible relationships and join cardinalities.
+7. Record cleaning rules, data-quality flags and validation results.
 
-The rental and project datasets will be profiled after the sales dataset work is sufficiently documented.
+The rental and project datasets will be addressed after the sales cleaning work is sufficiently documented.
 
 **Important:** The original raw source data will remain unchanged throughout the cleaning process. All cleaning and transformation operations will be performed in the `clean` schema.
