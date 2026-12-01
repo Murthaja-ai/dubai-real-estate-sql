@@ -282,8 +282,15 @@ https://github.com/Murthaja-ai/dubai-real-estate-sql
 | `55dfe9b` | Update project setup documentation |
 | `5ea73ff` | Add raw data loader and document verification |
 | `e2e4c89` | Add project dependencies and data source documentation |
+| `f68ef82` | Complete raw data verification and project documentation |
 
-Additional raw loading improvements, SQL setup, verification documentation, and project decision records are prepared for version control.
+### Version Control Status
+
+The raw data loading improvements, SQL setup script, verification documentation, and project decision records have been committed and pushed to the GitHub repository.
+
+The raw CSV files and local Python virtual environment are excluded from version control through `.gitignore`.
+
+Future project changes will be tracked through Git commits to maintain a clear development history.
 
 ---
 
@@ -305,24 +312,47 @@ Additional raw loading improvements, SQL setup, verification documentation, and 
 | Verification documentation created | Completed |
 | Initial SQL setup script created | Completed |
 | Project decision documentation created | Completed |
+| Project status counts verified | Completed |
+| Arabic project and developer names checked | Completed |
+| Rental registration date range verified | Completed |
+| Verification log updated and reviewed | Completed |
+
+**Phase 0 status: Completed.**
 
 ### Phase 1 — Data Profiling and Cleaning
 
-**Next phase**
+**Current status: In Progress**
 
-Planned tasks:
+Initial profiling has started with the sales transaction dataset.
 
-1. Inspect the structure and data types of all four raw tables.
-2. Identify missing values, empty strings, and invalid values.
-3. Investigate duplicate transaction numbers.
-4. Examine date, numeric, and categorical columns.
-5. Decide appropriate data types for the clean layer.
-6. Define cleaning and validation rules.
-7. Create cleaned sales, rental, and project datasets.
-8. Record data quality issues and cleaning decisions.
+Work completed so far:
+
+1. Inspected the sales table structure and columns.
+2. Checked missing and empty values in selected fields.
+3. Investigated duplicate transaction numbers.
+4. Examined date and numeric fields.
+5. Identified unusual transaction values requiring further investigation.
+6. Reviewed transaction procedure categories.
+7. Examined property types and subtypes.
+8. Identified communities with sufficient ready and off-plan flat transaction records for exploratory comparison.
+9. Calculated exploratory median price-per-square-metre comparisons between ready and off-plan flats.
+
+Remaining work:
+
+1. Complete sales data quality checks, including explicit NULL validation.
+2. Investigate the remaining transaction procedure categories and finalize the analytical scope.
+3. Review unusual values and document appropriate treatment.
+4. Decide and document sales cleaning rules.
+5. Create and validate the cleaned sales dataset.
+6. Profile the rental dataset.
+7. Profile both project datasets.
+8. Evaluate relationships and join cardinalities between datasets.
 9. Reconcile cleaned record counts with raw records.
+10. Save important profiling and cleaning SQL queries in the repository.
 
 ### Phase 2 — SQL Exploratory and Business Analysis
+
+**Status: Planned**
 
 Planned tasks:
 
@@ -336,6 +366,8 @@ Planned tasks:
 
 ### Phase 3 — Insights and Portfolio Presentation
 
+**Status: Planned**
+
 Planned tasks:
 
 - Identify important market trends.
@@ -348,8 +380,19 @@ Planned tasks:
 
 ## 13. Current Development Focus
 
-The immediate focus is to complete the documentation and version-control review for the raw data loading stage.
+The initial project setup, raw data loading, and database verification activities have been completed.
 
-After that, the next major task is **systematic data profiling and cleaning**, beginning with the sales transaction dataset.
+The current focus is to continue **Phase 1 — Data Profiling and Cleaning**, beginning with the sales transaction dataset.
 
-The raw source data will remain unchanged throughout the cleaning process.
+### Immediate priorities
+
+1. Complete the remaining sales data quality checks.
+2. Finalize the scope of transaction procedures to be included in the ready and off-plan comparison.
+3. Investigate unusual transaction records and document findings.
+4. Define and document the sales cleaning rules.
+5. Save the profiling SQL queries in the repository.
+6. Create and validate the cleaned sales dataset.
+
+The rental and project datasets will be profiled after the sales dataset work is sufficiently documented.
+
+**Important:** The original raw source data will remain unchanged throughout the cleaning process. All cleaning and transformation operations will be performed in the `clean` schema.

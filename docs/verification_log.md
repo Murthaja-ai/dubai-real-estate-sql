@@ -101,7 +101,15 @@ The verification process included:
 
 ## 8. Verification Result
 
-<text></text>
+The initial data loading and verification checks passed.
+
+The following additional database checks were also completed:
+
+| Verification Check | Result |
+|---|---|
+| Project status distribution | PASS – All six status counts matched the expected values. |
+| Arabic project and developer names | PASS – Arabic text displayed correctly in the sampled records. |
+| Rental registration date range | PASS – Minimum and maximum dates matched the expected values, with consistent date string lengths. |
 
 **Overall result: PASSED**
 
@@ -110,6 +118,8 @@ All four source datasets were successfully loaded into PostgreSQL.
 The independently calculated CSV record counts matched the database record counts for all four datasets.
 
 The source file fingerprints and loading information were recorded in the database load log.
+
+The additional project status, Arabic text display and rental registration date checks also passed.
 
 ## 9. Next Verification Activities
 
